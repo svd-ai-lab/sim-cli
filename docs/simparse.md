@@ -28,6 +28,33 @@ Omit a mesh or solution sequence to let simparse select one. The commands
 read the saved payload directly from the MPH file. With `sim --json export`,
 the CLI emits a machine-readable receipt or solution inventory on stdout.
 
+## Batch MPH inventory
+
+```bash
+sim inventory mph requests.jsonl --receipts verified.jsonl --origin https://store.example \
+  --row-budget 16777216 --batch-budget 134217728 > inventory.jsonl
+```
+
+Each request is a JSON object with `bucket`, `key`, stored object `bytes`, and
+at least one version field, `etag` or `version_id`. `member` selects the path
+inside a ZIP or gzip-compressed TAR. Supply any required signed HTTPS `url`
+through the private requests file or standard input. Paths use the store's
+path-style bucket and key. The JSONL results omit those URLs. If a worker
+uses a configured network route to that origin, give its destination address
+with `--connect-ip`. HTTPS still verifies the origin hostname.
+
+Use `missing` to choose which evidence the database needs. The fields are
+`mph_inventory` (object or archive inventory), `uncompressed_bytes` (member
+size), `sha256` (object or member bytes) and `archive_sha256` (outer object
+bytes). A trusted receipt row uses the same object identity and adds its
+verified values and an `evidence` reference. An outer SHA-256 receipt can
+serve multiple members of the same version. The scanner checks the version
+on each range response and records the source of every hash and size it emits.
+
+Each output row carries `read_bytes` and `scan_complete`. A partial scan
+lists the missing evidence; the command continues through the rest of the
+input and exits with status 2 when any row is incomplete.
+
 ## What each format reports
 
 | Format | Files | What you get |
