@@ -618,6 +618,37 @@ def scan(ctx, paths, recursive, include_paths, full, limit, format_name):
         sys.exit(exit_code)
 
 
+@main.group()
+def inventory():
+    """Inventory versioned simulation objects without launching a solver."""
+
+
+@inventory.command("mph")
+@click.argument("requests", type=click.File("rt", encoding="utf-8"))
+@click.option("--receipts", type=click.File("rt", encoding="utf-8"),
+              help="JSONL with trusted, version-bound evidence from the artifact index.")
+@click.option("--origin", required=True, help="HTTPS origin of the private object store.")
+@click.option("--connect-ip", help="Connect through this IP and keep the origin hostname for TLS.")
+@click.option("--row-budget", type=click.IntRange(min=0), default=16 * 1024**2, show_default=True)
+@click.option("--batch-budget", type=click.IntRange(min=0), default=128 * 1024**2, show_default=True)
+@click.pass_context
+def inventory_mph(ctx, requests, receipts, origin, row_budget, batch_budget, connect_ip):
+    """Read an object/member request per JSONL line from REQUESTS (or stdin with -)."""
+    from sim.mph_inventory import InventoryError, inventory as inventory_rows
+
+    try:
+        proof = [json_mod.loads(line) for line in receipts if line.strip()] if receipts else []
+        failed = False
+        for row in inventory_rows((line for line in requests if line.strip()), receipts=proof,
+                                  origin=origin, row_budget=row_budget, batch_budget=batch_budget, connect_ip=connect_ip):
+            click.echo(json_mod.dumps(row, ensure_ascii=False))
+            failed |= not row["scan_complete"]
+    except (InventoryError, ValueError, AttributeError, TypeError):
+        raise click.ClickException("Invalid HTTPS origin, connection IP, or trusted receipt file.") from None
+    if failed:
+        ctx.exit(2)
+
+
 # ── export (saved simulation assets) ─────────────────────────────────────────
 
 @main.group()

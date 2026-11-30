@@ -44,6 +44,13 @@ _EXAMPLES: dict[str, list[dict[str, str]]] = {
         {"cmd": "sim --json scan model.mph --full --include-paths",
          "summary": "Return the full parser result for one explicit asset."},
     ],
+    "inventory": [
+        {"cmd": "sim inventory --help", "summary": "List object inventory commands."},
+    ],
+    "inventory mph": [
+        {"cmd": "sim inventory mph requests.jsonl --receipts receipts.jsonl --origin https://store.example",
+         "summary": "Use version-bound evidence and bounded HTTPS ranges to fill MPH inventory gaps."},
+    ],
     "export mesh": [
         {"cmd": "sim export mesh model.mph --sequence mesh1 -o mesh.vtu",
          "summary": "Export a saved COMSOL mesh as VTK unstructured grid data."},
