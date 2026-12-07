@@ -21,7 +21,8 @@ permissions:
   contents: read
 jobs:
   select:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
+    timeout-minutes: 5
     outputs:
       project: ${{ steps.select.outputs.project }}
       package: ${{ steps.select.outputs.package }}
@@ -42,12 +43,13 @@ jobs:
   build:
     if: inputs.mode != 'publish-reviewed'
     needs: select
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
+    timeout-minutes: 5
+    env:
+      UV_PYTHON: "3.12"
+      UV_PYTHON_DOWNLOADS: never
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.12"
       - run: uv build --no-sources --package "${{ needs.select.outputs.package }}"
       - run: uv tool run twine check dist/*
       - run: python scripts/release_artifacts.py create --project "${{ needs.select.outputs.project }}"
@@ -60,7 +62,8 @@ jobs:
   publish:
     if: github.event_name == 'push'
     needs: [select, build]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
+    timeout-minutes: 5
     environment: pypi
     permissions:
       id-token: write
@@ -68,11 +71,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: reviewed-distributions
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      # uv publish instead of pypa/gh-action-pypi-publish: that is a Docker action and
+      # the self-hosted public pool has no Docker; org policy allows GitHub-owned actions only.
+      - run: uv publish --trusted-publishing always dist/*
   publish-reviewed:
     if: inputs.mode == 'publish-reviewed'
     needs: select
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
+    timeout-minutes: 5
     environment: pypi
     permissions:
       contents: read
@@ -99,4 +105,4 @@ jobs:
         env:
           MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
         run: python scripts/release_artifacts.py verify --project "${{ needs.select.outputs.project }}" --expected-sha256 "$MANIFEST_SHA256"
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - run: uv publish --trusted-publishing always dist/*

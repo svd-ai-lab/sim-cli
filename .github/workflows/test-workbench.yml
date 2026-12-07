@@ -1,6 +1,7 @@
 name: Test workbench
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "plugins/workbench/**"
       - "src/**"
@@ -19,14 +20,21 @@ on:
       - ".github/workflows/test-workbench.yml"
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+# Self-hosted only (no GitHub-hosted runners): each job runs in a fresh container with
+# uv and Python 3.12 preinstalled.
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
+    timeout-minutes: 5
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    env:
+      UV_PYTHON: "3.12"
+      UV_PYTHON_DOWNLOADS: never
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: "3.12"
       - run: uv sync --locked --package sim-plugin-workbench --group dev
       - run: uv run --no-sync python scripts/workspace.py test --package workbench
       - run: uv build --no-sources --package sim-plugin-workbench
