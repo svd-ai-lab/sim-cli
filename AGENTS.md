@@ -6,7 +6,8 @@ Core runtime lives in `src/sim`; each independently published plugin lives in
 
 Use `uv sync --locked --all-packages --group dev`, then
 `uv run --no-sync python scripts/workspace.py test`. Tests run in separate
-processes per package. Public tests use unit tests and tiny synthetic fixtures.
+processes per package. There is no GitHub CI: before pushing, run `bash scripts/ci.sh`
+(the packages your branch changes; `--all` for every package). Public tests use unit tests and tiny synthetic fixtures.
 Solver execution cases and detailed regression data belong in private
 `sim-proj/cases/`; do not add them here.
 
