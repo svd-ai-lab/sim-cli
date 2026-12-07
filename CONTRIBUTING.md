@@ -11,7 +11,8 @@ and adding a new solver driver.
 ## Submitting changes
 
 1. Fork the repo and create a topic branch off `main`.
-2. Make your change. Run `pytest -q` and `ruff check src/sim tests`.
+2. Make your change. Run `pytest -q`, `ruff check src/sim tests` and `bash scripts/ci.sh`
+   (there is no GitHub CI; the script runs the per-package checks).
 3. Open a pull request against `main` with a short description of the change
    and any context a reviewer would want.
 
