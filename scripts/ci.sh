@@ -8,6 +8,8 @@
 # Per package: uv sync --locked, the public test suite, uv build; for core also the plugin index check.
 # Needs uv 0.13 or later (`--package X --group dev` must resolve the workspace root's dev group);
 # an older uv runs the pinned one through uvx. Python 3.12 is used as in the workflows.
+# The first run on a host downloads uv and every package's wheels into the uv cache (minutes without a
+# PyPI proxy or mirror on hosts in China); later runs use the cache and take under a minute for all packages.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export UV_PYTHON="${UV_PYTHON:-3.12}"
