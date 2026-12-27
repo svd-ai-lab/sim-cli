@@ -62,6 +62,20 @@ def test_solution_writes_vector_and_keeps_stdout_bounded(mph, parser):
     parser.comsol_solution.assert_called_once_with(mph, sequence="sol2", solnum=3)
 
 
+def test_empty_solution_inventory_reports_only_what_was_detected(mph, parser):
+    parser.comsol_solutions.return_value = []
+
+    text = CliRunner().invoke(main, ["export", "solution", str(mph), "--list"])
+    assert text.exit_code == 0, text.output
+    assert text.output == "[sim] no saved solutions detected by simparse\n"
+
+    result, payload = invoke("solution", mph, "--list")
+    assert result.exit_code == 0, result.output
+    assert payload["ok"] is True
+    assert payload["solutions"] == []
+    parser.comsol_solution.assert_not_called()
+
+
 def test_solution_inventory_does_not_extract_vectors(mph, parser):
     parser.comsol_solutions.return_value = [{"sequence": "sol1", "solution_count": 1}]
 
