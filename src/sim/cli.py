@@ -663,7 +663,7 @@ def _print_export(ctx, payload, exit_code):
         click.echo(f"[sim] {payload['message']}", err=True)
     elif "solutions" in payload:
         if not payload["solutions"]:
-            click.echo("[sim] no saved solutions")
+            click.echo("[sim] no saved solutions detected by simparse")
         for solution in payload["solutions"]:
             study = solution["study_name"] or solution["study"] or "(no study)"
             click.echo(

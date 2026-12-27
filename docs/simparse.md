@@ -18,8 +18,12 @@ sim export solution solved.mph --sequence sol1 --solnum 1 -o solution.json
 
 - `export mesh` writes a VTK unstructured grid with saved coordinates,
   element connectivity, and the `comsol_entity` cell array.
-- `export solution --list` displays saved solution tags and counts. Select a
-  tag with `--sequence` and a 1-based solution number with `--solnum`.
+- `export solution --list` displays the solution tags and counts that simparse
+  detects. An empty list can also mean that the file uses a layout the reader
+  does not recognize. Check the [supported layouts](https://pypi.org/project/simparse/)
+  before concluding that a file contains no results.
+- To export a vector, select a tag with `--sequence` and a 1-based solution
+  number with `--solnum`.
   The JSON file contains `solution` metadata, `solnum`, `real`, and
   `imaginary` or `time_s` when present. Values follow COMSOL's solver DOF
   order. Mapping them to mesh fields requires DOF metadata.
